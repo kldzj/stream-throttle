@@ -20,9 +20,11 @@ $ npm i -S @kldzj/stream-throttle
 
 #### Options
 
-- `rate`: The rate in bytes per second at which to emit data.
-- `burst`: The burst rate in bytes per second. Must be greather than or equal to `rate`. Defaults to `rate`.
-- `chunkSize`: The size of chunks to split the received data into. Must be less than or equal to `rate`. Defaults to `rate / 10`.
+- `rate`: The sustained rate in bytes per second at which to emit data. Must be greater than 0.
+- `burst`: The maximum number of bytes that may be emitted in a single burst (the token bucket size). Must be greater than or equal to `rate`. Defaults to `rate`.
+- `chunkSize`: The size in bytes of the chunks the received data is split into. Must be between 1 and `rate`. Defaults to `rate / 10`, but never less than 1.
+
+All three values are floored to whole bytes. Invalid values throw rather than being silently corrected.
 
 #### `Throttle`
 
@@ -67,6 +69,18 @@ group.setChunkSize(group.rate / 6);
 group.setBurst(group.rate * 1.5);
 
 // ...
+```
+
+#### Cancelling a stream
+
+Destroying a `Throttle` stops it from consuming any further bandwidth from its
+group, so cancelling one transfer does not hold up the others sharing the rate.
+
+```typescript
+const group = new ThrottleGroup({ rate: 1024 * 1024 });
+const download = createConnection(addr).pipe(group.createThrottle());
+
+download.destroy(); // releases the group's bandwidth for the remaining streams
 ```
 
 ## Special thanks
