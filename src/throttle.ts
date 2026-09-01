@@ -23,6 +23,11 @@ export class Throttle extends Transform {
   }
 
   private _process(chunk: any, position: number, callback: TransformCallback): void {
+    if (this.destroyed) {
+      callback();
+      return;
+    }
+
     const newPosition = position + this._group.chunkSize;
     const slice = chunk.slice(position, newPosition);
     if (!slice.length) {
@@ -33,6 +38,14 @@ export class Throttle extends Transform {
     this.group.bucket
       .removeTokens(slice.length)
       .then(() => {
+        // The stream may have been destroyed while we waited for tokens.
+        // Continuing would push to a dead stream and, more importantly, keep
+        // draining the group's bucket at the expense of its other streams.
+        if (this.destroyed) {
+          callback();
+          return;
+        }
+
         this.push(slice);
         this._process(chunk, newPosition, callback);
       })

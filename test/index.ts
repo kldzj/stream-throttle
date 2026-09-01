@@ -2,31 +2,41 @@ import { Throttle, ThrottleOptions } from '../src';
 
 export const options: ThrottleOptions = { rate: 10000 };
 
-export function testThrottle(toBeSent: string, throttle = new Throttle(options)): Promise<boolean> {
+/**
+ * The tolerance, in milliseconds, allowed when asserting how long a
+ * throttled transfer took. Timer scheduling under load is not exact.
+ */
+export const TOLERANCE = 750;
+
+export interface ThrottleRun {
+  received: string;
+  duration: number;
+}
+
+/**
+ * Writes `input` through `throttle` and resolves once the stream has ended,
+ * reporting both what came out and how long it took.
+ */
+export function runThrottle(input: string, throttle = new Throttle(options)): Promise<ThrottleRun> {
   return new Promise((resolve, reject) => {
+    const start = Date.now();
     let received = '';
     throttle.on('error', reject);
-    throttle.on('data', (str) => (received += str));
-    throttle.on('end', () => resolve(received === toBeSent));
-    throttle.write(toBeSent, (err) => {
-      if (err) {
-        reject(err);
-      }
-
-      throttle.end();
-    });
+    throttle.on('data', (chunk) => (received += chunk));
+    throttle.on('end', () => resolve({ received, duration: Date.now() - start }));
+    throttle.end(input);
   });
 }
 
-export function timedThrottleTest(str: string, throttle = new Throttle(options)): Promise<boolean> {
-  return new Promise((resolve, reject) => {
-    const start = Date.now();
-    testThrottle(str, throttle)
-      .then(() => {
-        const end = Date.now();
-        const dur = end - start;
-        resolve(dur < (str.length / options.rate + 0.75) * 1000 && dur > (str.length / options.rate - 0.75) * 1000);
-      })
-      .catch(reject);
-  });
+/** How long `byteLength` bytes should take to pass through a throttle at `rate` bytes/s. */
+export function expectedDuration(byteLength: number, rate: number): number {
+  return (byteLength / rate) * 1000;
+}
+
+export function payload(char: string, byteLength: number): string {
+  return char.repeat(byteLength);
+}
+
+export function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
