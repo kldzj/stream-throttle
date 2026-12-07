@@ -33,7 +33,8 @@ throw instead of being accepted. Every setter now validates its value, so read "
 - The package has an `exports` map: only `@kldzj/stream-throttle` and `@kldzj/stream-throttle/package.json` can be
   imported, so deep imports into `dist/`, such as `@kldzj/stream-throttle/dist/group`, no longer resolve. Import
   `Throttle` and `ThrottleGroup` from the package root.
-- `engines` declares Node.js 14.18 or later (v1.1: no minimum).
+- Requires Node.js 16 or later, declared in `engines` (v1.1 declared no `engines`). `limiter` 3 uses the global
+  `performance`, which Node.js 14 lacks, so the package threw a `ReferenceError` there.
 - The `limiter` dependency is version 3 (v1.1: 2).
 
 ### Added

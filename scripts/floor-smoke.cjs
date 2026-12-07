@@ -1,7 +1,7 @@
 'use strict';
 // Smoke test for the packed package on the oldest Node.js versions it claims to support (see "engines").
 // It runs outside jest, in a directory where the tarball is installed, and loads the package by name, which also
-// exercises the "exports" map. Plain CommonJS and ES2017 syntax only, so that Node 14 can run it.
+// exercises the "exports" map. Plain CommonJS and ES2017 syntax only, so that the oldest supported Node.js can run it.
 const assert = require('assert');
 const { Throttle, ThrottleGroup } = require('@kldzj/stream-throttle');
 

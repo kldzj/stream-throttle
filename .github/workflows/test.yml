@@ -55,12 +55,12 @@ jobs:
         run: yarn build
       - name: Pack
         run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
-      - name: Node 14.18.0
+      - name: Node 16.0.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 14.18.0
+          node-version: 16.0.0
           package-manager-cache: false
-      - name: Install the package and smoke-test it on Node 14.18.0
+      - name: Install the package and smoke-test it on Node 16.0.0
         run: bash scripts/floor-install.sh "$RUNNER_TEMP"/kldzj-stream-throttle-*.tgz
       - name: Node 16
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

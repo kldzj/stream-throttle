@@ -24,7 +24,7 @@
   "author": "kldzj <npm@kldzj.dev>",
   "license": "MIT",
   "engines": {
-    "node": ">=14.18"
+    "node": ">=16"
   },
   "scripts": {
     "test": "jest",
