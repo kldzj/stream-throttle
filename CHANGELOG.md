@@ -7,6 +7,34 @@ All notable changes to this package are documented here. The format follows
 Older versions, 1.0.0 to 1.1.1, have no changelog: see the
 [git tags](https://github.com/kldzj/stream-throttle/tags) for what they contain.
 
+## 1.2.1 — 2026-12-09
+
+Fixes a stream error when a transfer is slowed down while it runs, and adds the licence notice of the package this one
+is derived from.
+
+### Fixed
+
+- Slowing down a running transfer could kill it with an error. Lowering the rate with `setRate`, then the burst with
+  `setBurst` below the chunk a throttle was already waiting for, failed that throttle's stream with an error such as
+  `Requested tokens 1000 exceeds bucket size 100`. The README's "Changing the rate on-the-fly" calls did this when
+  used to slow a group down sharply. The waiting chunk is now cut to the new size, and the transfer goes on at the new
+  limits without losing or repeating any bytes.
+
+### Changed (may need action)
+
+- The package now ships `LICENSE.stream-throttle`, with the BSD-3-Clause notice of `stream-throttle` 0.1.3 by Tiago
+  Quelhas, which this package is derived from, as that licence requires. `LICENSE` keeps the MIT text. The `license`
+  field in `package.json` is `MIT AND BSD-3-Clause` (v1.2.0: `MIT`), so a licence check with an allowlist needs to
+  allow BSD-3-Clause as well.
+
+### Docs
+
+- The README said that destroying a `Throttle` stops it from consuming any further bandwidth from its group. It still
+  takes the one chunk it was already waiting for, and the README now says so. The 1.2.0 changelog entry said the same
+  and is corrected.
+- The README says that the setters can be called while data is flowing, and a new License section names both licence
+  files.
+
 ## 1.2.0 — 2026-12-07
 
 Fixes data loss at low rates and a leak of bandwidth from shared groups, and makes invalid options and setter values
@@ -17,7 +45,7 @@ throw instead of being accepted. Every setter now validates its value, so read "
 - Below 10 bytes per second nothing was emitted: the default chunk size, `rate / 10`, was rounded down to 0, so a
   `Throttle` at `rate: 5` passed no data at all. The default is now at least 1 byte.
 - A destroyed `Throttle` kept taking bandwidth from its `ThrottleGroup` until its pending chunks were gone, which slowed
-  the group's other streams. It now stops as soon as it is destroyed.
+  the group's other streams. It now stops after the one chunk it was already waiting for.
 - `setChunkSize(0)` was accepted, and then the throttle emitted nothing. It throws now. `setChunkSize` with a negative
   number or `NaN` was accepted in the same way.
 - A fractional `rate`, `burst` or `chunkSize` passed to the constructor was not rounded down, as the setters did. All

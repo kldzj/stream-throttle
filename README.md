@@ -54,6 +54,9 @@ const throttled2 = createConnection(addr).pipe(group.createThrottle());
 
 #### Changing the rate on-the-fly
 
+You can call the setters below while data is flowing. The new limits apply from
+the next chunk at the latest.
+
 ```typescript
 const group = new ThrottleGroup({ rate: 1024 * 1024 });
 // or group = new Throttle({ rate: 1024 * 1024 }).group;
@@ -73,16 +76,26 @@ group.setBurst(group.rate * 1.5);
 
 #### Cancelling a stream
 
-Destroying a `Throttle` stops it from consuming any further bandwidth from its
-group, so cancelling one transfer does not hold up the others sharing the rate.
+Destroying a `Throttle` stops it from drawing on its group's bandwidth, apart
+from the one chunk it was already waiting for. Cancelling a transfer therefore
+costs the others sharing the rate at most that chunk: by default, a tenth of a
+second at the group's rate.
 
 ```typescript
 const group = new ThrottleGroup({ rate: 1024 * 1024 });
 const download = createConnection(addr).pipe(group.createThrottle());
 
-download.destroy(); // releases the group's bandwidth for the remaining streams
+download.destroy(); // stops drawing on the group after the chunk it is waiting for
 ```
 
 ## Special thanks
 
-- [@tjgq](https://github.com/tjgq) for the initial implementation ([`stream-throttle`](https://github.com/tjgq/node-stream-throttle)).
+- Tiago Quelhas ([@tjgq](https://github.com/tjgq)) for the initial implementation ([`stream-throttle`](https://github.com/tjgq/node-stream-throttle)).
+
+## License
+
+This package is MIT-licensed: see [`LICENSE`](LICENSE). It is derived from
+[`stream-throttle`](https://github.com/tjgq/node-stream-throttle) 0.1.3 by Tiago
+Quelhas, whose code is used under the BSD-3-Clause licence in
+[`LICENSE.stream-throttle`](LICENSE.stream-throttle). Both apply
+(`MIT AND BSD-3-Clause`).

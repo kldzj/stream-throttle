@@ -1,6 +1,6 @@
 {
   "name": "@kldzj/stream-throttle",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Throttle one or multiple stream(s) to a maximum rate",
   "keywords": [
     "stream",
@@ -25,7 +25,7 @@
   },
   "bugs": "https://github.com/kldzj/stream-throttle/issues",
   "author": "kldzj <npm@kldzj.dev>",
-  "license": "MIT",
+  "license": "MIT AND BSD-3-Clause",
   "engines": {
     "node": ">=16"
   },
