@@ -9,8 +9,8 @@ Older versions, 1.0.0 to 1.1.1, have no changelog: see the
 
 ## 1.2.1 — 2026-12-09
 
-Fixes a stream error when a transfer is slowed down while it runs, and adds the licence notice of the package this one
-is derived from.
+Fixes a stream error when a running transfer is slowed down, and adds the license notice of the original
+`stream-throttle`, which this package is derived from.
 
 ### Fixed
 
@@ -22,17 +22,19 @@ is derived from.
 
 ### Changed (may need action)
 
-- The package now ships `LICENSE.stream-throttle`, with the BSD-3-Clause notice of `stream-throttle` 0.1.3 by Tiago
-  Quelhas, which this package is derived from, as that licence requires. `LICENSE` keeps the MIT text. The `license`
-  field in `package.json` is `MIT AND BSD-3-Clause` (v1.2.0: `MIT`), so a licence check with an allowlist needs to
-  allow BSD-3-Clause as well.
+- The package's license is now `MIT AND BSD-3-Clause` (v1.2.0: `MIT`). Your code needs no change, but if a license
+  check in your project allows only listed licenses, add BSD-3-Clause to the list.
+
+  This package is derived from `stream-throttle` 0.1.3 by Tiago Quelhas. Its BSD-3-Clause license requires that its
+  notice is kept with copies of the code, so the package now ships it as `LICENSE.stream-throttle`, next to the MIT
+  `LICENSE`.
 
 ### Docs
 
 - The README said that destroying a `Throttle` stops it from consuming any further bandwidth from its group. It still
   takes the one chunk it was already waiting for, and the README now says so. The 1.2.0 changelog entry said the same
   and is corrected.
-- The README says that the setters can be called while data is flowing, and a new License section names both licence
+- The README says that the setters can be called while data is flowing, and a new License section names both license
   files.
 
 ## 1.2.0 — 2026-12-07

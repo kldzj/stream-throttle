@@ -96,6 +96,6 @@ download.destroy(); // stops drawing on the group after the chunk it is waiting 
 
 This package is MIT-licensed: see [`LICENSE`](LICENSE). It is derived from
 [`stream-throttle`](https://github.com/tjgq/node-stream-throttle) 0.1.3 by Tiago
-Quelhas, whose code is used under the BSD-3-Clause licence in
+Quelhas, whose code is used under the BSD-3-Clause license in
 [`LICENSE.stream-throttle`](LICENSE.stream-throttle). Both apply
 (`MIT AND BSD-3-Clause`).
