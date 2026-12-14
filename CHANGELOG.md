@@ -7,6 +7,15 @@ All notable changes to this package are documented here. The format follows
 Older versions, 1.0.0 to 1.1.1, have no changelog: see the
 [git tags](https://github.com/kldzj/stream-throttle/tags) for what they contain.
 
+## 1.2.2 — 2026-12-15
+
+Documentation and package metadata only. Stream behaviour is unchanged.
+
+- The [README](https://github.com/kldzj/stream-throttle/blob/v1.2.2/README.md#usage) shows how to slow down
+  terminal output and share one rate between two file copies. It also covers changing the rate during a transfer.
+- Added pnpm and Bun install commands. The package now includes the changelog and links to the
+  [docs and demos](https://stream-throttle.kldzj.dev/).
+
 ## 1.2.1 — 2026-12-09
 
 Fixes a stream error when a running transfer is slowed down, and adds the license notice of the original

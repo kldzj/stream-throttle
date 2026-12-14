@@ -1,7 +1,7 @@
 {
   "name": "@kldzj/stream-throttle",
-  "version": "1.2.1",
-  "description": "Throttle one or multiple stream(s) to a maximum rate",
+  "version": "1.2.2",
+  "description": "Limit the byte rate of one Node.js stream or share a rate across several streams.",
   "keywords": [
     "stream",
     "throttle"
@@ -17,8 +17,10 @@
   },
   "files": [
     "dist/**/*",
-    "src"
+    "src",
+    "CHANGELOG.md"
   ],
+  "homepage": "https://stream-throttle.kldzj.dev/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kldzj/stream-throttle.git"
@@ -29,11 +31,12 @@
   "engines": {
     "node": ">=16"
   },
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "test": "jest",
     "build": "tsc",
     "prebuild": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
-    "prepublishOnly": "yarn build && yarn test"
+    "prepublishOnly": "pnpm build && pnpm test"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",

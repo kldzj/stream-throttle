@@ -1,101 +1,96 @@
-## stream-throttle
+# @kldzj/stream-throttle
 
-A simple Node.js stream throttler.
+Limit how many bytes a Node.js stream passes per second. Use a `Throttle` for one transfer or a `ThrottleGroup`
+to share a limit across several. You can change the rate while data is flowing.
 
-### Installation
+Node.js 16 or later · TypeScript types included · [Docs and demos](https://stream-throttle.kldzj.dev/)
 
-Using yarn:
+## Installation
 
-```sh-session
-$ yarn add @kldzj/stream-throttle
+```sh
+npm install @kldzj/stream-throttle
+pnpm add @kldzj/stream-throttle
+yarn add @kldzj/stream-throttle
+bun add @kldzj/stream-throttle
 ```
 
-Using npm:
+## Usage
 
-```sh-session
-$ npm i -S @kldzj/stream-throttle
-```
+A `Throttle` is a `Transform` stream. You can use it with `pipeline()` or `.pipe()`. Both `Throttle` and
+`ThrottleGroup` take the same [options](#options). Only `rate` is required.
 
-### Usage
+### `Throttle`
 
-#### Options
+Save this as `slow.mjs` to watch a line of text appear at 10 bytes per second.
 
-- `rate`: The sustained rate in bytes per second at which to emit data. Must be greater than 0.
-- `burst`: The maximum number of bytes that may be emitted in a single burst (the token bucket size). Must be greater than or equal to `rate`. Defaults to `rate`.
-- `chunkSize`: The size in bytes of the chunks the received data is split into. Must be between 1 and `rate`. Defaults to `rate / 10`, but never less than 1.
-
-All three values are floored to whole bytes. Invalid values throw rather than being silently corrected.
-
-#### `Throttle`
-
-Used to throttle the output rate of a single stream.
-
-```typescript
+```js
+import { pipeline } from 'node:stream/promises';
 import { Throttle } from '@kldzj/stream-throttle';
 
 const throttle = new Throttle({ rate: 10 });
-process.stdin.pipe(throttle).pipe(process.stdout);
+await pipeline(process.stdin, throttle, process.stdout);
 ```
 
-#### `ThrottleGroup`
+```sh
+printf 'One byte at a time.\n' | node slow.mjs
+```
 
-Used to throttle the output rate across multiple streams.
+### `ThrottleGroup`
 
-```typescript
-import { createConnection } from 'net';
+These two file copies share **1 MiB/s**. Each gets its own `Throttle`. The split can vary, and when one copy
+finishes the other can use the full rate. The `wx` flag keeps existing `.copy` files from being overwritten.
+
+```js
+import { createReadStream, createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import { ThrottleGroup } from '@kldzj/stream-throttle';
 
 const group = new ThrottleGroup({ rate: 1024 * 1024 });
-const addr = { host: 'www.google.com', port: 80 };
-const throttled1 = createConnection(addr).pipe(group.createThrottle());
-const throttled2 = createConnection(addr).pipe(group.createThrottle());
-// ...
+
+function copy(file) {
+  return pipeline(
+    createReadStream(file),
+    group.createThrottle(),
+    createWriteStream(`${file}.copy`, { flags: 'wx' }),
+  );
+}
+
+await Promise.all([copy('a.zip'), copy('b.zip')]);
 ```
 
-#### Changing the rate on-the-fly
+## Options
 
-You can call the setters below while data is flowing. The new limits apply from
-the next chunk at the latest.
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `rate` | Sustained rate in bytes per second, at least 1 | — |
+| `burst` | Bytes you can send at once after an idle period, at least `rate` | `rate` |
+| `chunkSize` | Maximum bytes per output chunk, from 1 to `rate` | `rate / 10`, at least 1 |
 
-```typescript
-const group = new ThrottleGroup({ rate: 1024 * 1024 });
-// or group = new Throttle({ rate: 1024 * 1024 }).group;
-// ...
+Values are rounded down to whole bytes. The constructor and setters throw on non-finite or out-of-range values.
 
+## Changing the rate on the fly
+
+Use the group directly, or `throttle.group` for a single stream. `setRate` resets the chunk size to its default
+and raises the burst if needed. Lowering the rate leaves the burst alone. Each stream can still emit one
+pending chunk at its old size.
+
+```js
 group.setRate(4 * 1024 * 1024);
-// in case you calculate the chunkSize differently
-// you should call `setChunkSize` as well, as `setRate`
-// recalculates `chunkSize`
 group.setChunkSize(group.rate / 6);
-// in addition, you can also call `setBurst` if
-// you want to change the burst rate
 group.setBurst(group.rate * 1.5);
-
-// ...
 ```
 
-#### Cancelling a stream
+## Cancelling a stream
 
-Destroying a `Throttle` stops it from drawing on its group's bandwidth, apart
-from the one chunk it was already waiting for. Cancelling a transfer therefore
-costs the others sharing the rate at most that chunk: by default, a tenth of a
-second at the group's rate.
-
-```typescript
-const group = new ThrottleGroup({ rate: 1024 * 1024 });
-const download = createConnection(addr).pipe(group.createThrottle());
-
-download.destroy(); // stops drawing on the group after the chunk it is waiting for
-```
+Call `throttle.destroy()` to stop one stream. If it was waiting for a chunk, that chunk can still count
+against the group's limit.
 
 ## Special thanks
 
-- Tiago Quelhas ([@tjgq](https://github.com/tjgq)) for the initial implementation ([`stream-throttle`](https://github.com/tjgq/node-stream-throttle)).
+Thanks to [Tiago Quelhas](https://github.com/tjgq) for the original
+[`stream-throttle`](https://github.com/tjgq/node-stream-throttle).
 
 ## License
 
-This package is MIT-licensed: see [`LICENSE`](LICENSE). It is derived from
-[`stream-throttle`](https://github.com/tjgq/node-stream-throttle) 0.1.3 by Tiago
-Quelhas, whose code is used under the BSD-3-Clause license in
-[`LICENSE.stream-throttle`](LICENSE.stream-throttle). Both apply
-(`MIT AND BSD-3-Clause`).
+This package uses the [MIT license](LICENSE). The original code from `stream-throttle` 0.1.3 is covered by the
+[BSD-3-Clause license](LICENSE.stream-throttle). Both apply.
