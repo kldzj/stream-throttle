@@ -208,7 +208,7 @@ describe('lowering the limits while a slice waits for bandwidth', () => {
     expect(result.chunks.map((chunk) => chunk.length)).toEqual(new Array(30).fill(1000)); // slices of chunkSize
   });
 
-  it('errors, as before, rather than dropping data when the bucket is resized below one byte', async () => {
+  it('errors rather than dropping data when the bucket is resized below one byte', async () => {
     const group = new ThrottleGroup({ rate: 10000 });
     group.bucket.bucketSize = 0.5;
     // A throttle that kept cutting slices that cannot fit would retry forever in microtasks and hang the run, so

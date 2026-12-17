@@ -14,6 +14,9 @@ yarn add @kldzj/stream-throttle
 bun add @kldzj/stream-throttle
 ```
 
+For TypeScript, install `@types/node`. With TypeScript 6.0 or later, include `"node"` in `compilerOptions.types` in your
+`tsconfig.json`.
+
 ## Usage
 
 A `Throttle` is a `Transform` stream. You can use it with `pipeline()` or `.pipe()`. Both `Throttle` and
@@ -37,7 +40,7 @@ printf 'One byte at a time.\n' | node slow.mjs
 
 ### `ThrottleGroup`
 
-These two file copies share **1 MiB/s**. Each gets its own `Throttle`. The split can vary, and when one copy
+These two file copies share 1 MiB/s. Each gets its own `Throttle`. The split can vary, and when one copy
 finishes the other can use the full rate. The `wx` flag keeps existing `.copy` files from being overwritten.
 
 ```js
@@ -59,6 +62,8 @@ await Promise.all([copy('a.zip'), copy('b.zip')]);
 ```
 
 ## Options
+
+The options object has the type `ThrottleOptions`, which the package exports.
 
 | Option | Meaning | Default |
 | --- | --- | --- |

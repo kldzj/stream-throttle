@@ -20,7 +20,7 @@ async function main() {
   const esm = await import('@kldzj/stream-throttle');
   assert.strictEqual(esm.Throttle, Throttle, 'the ES module import did not resolve to the CommonJS build');
 
-  // The 1.2.0 fix: below 10 B/s the chunk size used to floor to 0 and nothing was emitted.
+  // Below 10 B/s the chunk size must not round down to 0, or nothing comes through.
   const slow = await collect(new Throttle({ rate: 5 }), Buffer.alloc(8, 'a'));
   assert.strictEqual(slow.length, 8, `a Throttle at rate 5 passed ${slow.length} of 8 bytes`);
 
@@ -33,7 +33,7 @@ async function main() {
   assert.strictEqual(first.length, 100, 'the first throttle of a group lost data');
   assert.strictEqual(second.length, 100, 'the second throttle of a group lost data');
 
-  // The 1.2.0 setters validate their input.
+  // The setters validate their input.
   assert.throws(() => group.setChunkSize(0), /Chunk size must be greater than 0/);
   assert.strictEqual(group.chunkSize, 100, 'a rejected setChunkSize changed the chunk size');
 
